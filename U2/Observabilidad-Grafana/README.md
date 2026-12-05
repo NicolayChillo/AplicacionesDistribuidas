@@ -183,43 +183,25 @@ Guarda las imágenes en **`docs/screenshots/`** con estos nombres:
 
 | # | Archivo | Contenido |
 |---|---|---|
-| 1 | `01-arquitectura.png` | Diagrama de la arquitectura. |
-| 2 | `02-docker-compose-ps.png` | Salida de `docker compose ps` con los servicios levantados. |
-| 3 | `03-traza-exitosa.png` | Traza exitosa en Tempo. |
-| 4 | `04-traza-error.png` | Traza con error y span `payment.charge` en rojo. |
-| 5 | `05-logs-info.png` | Logs INFO en Loki. |
-| 6 | `06-logs-warning.png` | Logs WARNING de latencia en Loki. |
-| 7 | `07-logs-error.png` | Logs ERROR en Loki. |
-| 8 | `08-metricas.png` | Métricas en Prometheus. |
-| 9 | `09-correlacion.png` | Correlación entre un log y su traza en Tempo. |
-
-Cuando tengas las imágenes, elimina las marcas de comentario HTML que envuelven este bloque para mostrarlas:
+| 1 | `01-docker-compose-ps.png` | Salida de `docker compose ps` con los contenedores levantados. |
+| 2 | `02-traza-exitosa.png` | Traza exitosa en Tempo (`order-service` → `payment-service`). |
+| 3 | `03-traza-error.png` | Traza con error en Tempo (span en rojo). |
+| 4 | `04-logs-loki.png` | Logs estructurados en Loki (`INFO`, `WARNING` y `ERROR`). |
+| 5 | `05-metricas.png` | Métricas en Prometheus. |
 
 <!--
-### 1. Arquitectura
-![Arquitectura](docs/screenshots/01-arquitectura.png)
+### 1. Servicios levantados
+![docker compose ps](docs/screenshots/01-docker-compose-ps.png)
 
-### 2. Servicios levantados
-![docker compose ps](docs/screenshots/02-docker-compose-ps.png)
+### 2. Traza exitosa
+![Traza exitosa](docs/screenshots/02-traza-exitosa.png)
 
-### 3. Traza exitosa
-![Traza exitosa](docs/screenshots/03-traza-exitosa.png)
+### 3. Traza con error
+![Traza con error](docs/screenshots/03-traza-error.png)
 
-### 4. Traza con error
-![Traza con error](docs/screenshots/04-traza-error.png)
+### 4. Logs en Loki
+![Logs en Loki](docs/screenshots/04-logs-loki.png)
 
-### 5. Logs INFO
-![Logs INFO](docs/screenshots/05-logs-info.png)
-
-### 6. Logs WARNING
-![Logs WARNING](docs/screenshots/06-logs-warning.png)
-
-### 7. Logs ERROR
-![Logs ERROR](docs/screenshots/07-logs-error.png)
-
-### 8. Métricas
-![Métricas](docs/screenshots/08-metricas.png)
-
-### 9. Correlación
-![Correlación](docs/screenshots/09-correlacion.png)
+### 5. Métricas en Prometheus
+![Métricas](docs/screenshots/05-metricas.png)
 -->

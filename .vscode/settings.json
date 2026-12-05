@@ -1,0 +1,8 @@
+{
+  "python.defaultInterpreterPath": "${workspaceFolder}/U2/Observabilidad-Grafana/.venv/Scripts/python.exe",
+  "python.terminal.activateEnvironment": true,
+  "python.analysis.extraPaths": [
+    "${workspaceFolder}/U2/Observabilidad-Grafana/order-service",
+    "${workspaceFolder}/U2/Observabilidad-Grafana/payment-service"
+  ]
+}
