@@ -1,0 +1,12 @@
+fastapi==0.165.1
+uvicorn[standard]==0.55.0
+httpx==0.29.0
+
+# OpenTelemetry: el SDK usa 1.46.x y las instrumentaciones 0.67bN.
+# Ese esquema de versiones emparejado es el oficial de OpenTelemetry Python.
+opentelemetry-distro==0.67b1
+opentelemetry-sdk==1.46.1
+opentelemetry-exporter-otlp==1.46.1
+opentelemetry-instrumentation-fastapi==0.67b1
+opentelemetry-instrumentation-httpx==0.67b1
+opentelemetry-instrumentation-logging==0.67b1

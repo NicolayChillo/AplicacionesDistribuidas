@@ -1,0 +1,87 @@
+name: observabilidad-grafana
+
+services:
+  # Backend todo-en-uno: OpenTelemetry Collector + Prometheus + Tempo + Loki + Grafana.
+  lgtm:
+    image: grafana/otel-lgtm:latest
+    ports:
+      - "3000:3000" # Grafana (usuario: admin / contraseña: admin)
+      - "4317:4317" # OTLP gRPC
+      - "4318:4318" # OTLP HTTP (alternativa)
+    networks:
+      - observability
+
+  payment-service:
+    build:
+      context: ./payment-service
+    ports:
+      - "8001:8001"
+    environment:
+      OTEL_SERVICE_NAME: payment-service
+      OTEL_EXPORTER_OTLP_ENDPOINT: http://lgtm:4317
+      OTEL_EXPORTER_OTLP_PROTOCOL: grpc
+      OTEL_TRACES_EXPORTER: otlp
+      OTEL_METRICS_EXPORTER: otlp
+      OTEL_LOGS_EXPORTER: otlp
+      OTEL_RESOURCE_ATTRIBUTES: service.version=1.0.0,deployment.environment=demo
+      # Exportación rápida para que los datos aparezcan casi en tiempo real.
+      OTEL_METRIC_EXPORT_INTERVAL: "5000"
+      OTEL_BSP_SCHEDULE_DELAY: "1000"
+      OTEL_BLRP_SCHEDULE_DELAY: "1000"
+    depends_on:
+      - lgtm
+    networks:
+      - observability
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "python",
+          "-c",
+          "import urllib.request; urllib.request.urlopen('http://localhost:8001/health', timeout=3)",
+        ]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 15s
+
+  order-service:
+    build:
+      context: ./order-service
+    ports:
+      - "8000:8000"
+    environment:
+      OTEL_SERVICE_NAME: order-service
+      OTEL_EXPORTER_OTLP_ENDPOINT: http://lgtm:4317
+      OTEL_EXPORTER_OTLP_PROTOCOL: grpc
+      OTEL_TRACES_EXPORTER: otlp
+      OTEL_METRICS_EXPORTER: otlp
+      OTEL_LOGS_EXPORTER: otlp
+      OTEL_RESOURCE_ATTRIBUTES: service.version=1.0.0,deployment.environment=demo
+      OTEL_METRIC_EXPORT_INTERVAL: "5000"
+      OTEL_BSP_SCHEDULE_DELAY: "1000"
+      OTEL_BLRP_SCHEDULE_DELAY: "1000"
+      PAYMENT_SERVICE_URL: http://payment-service:8001
+    depends_on:
+      lgtm:
+        condition: service_started
+      payment-service:
+        condition: service_healthy
+    networks:
+      - observability
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "python",
+          "-c",
+          "import urllib.request; urllib.request.urlopen('http://localhost:8000/health', timeout=3)",
+        ]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 15s
+
+networks:
+  observability:
+    driver: bridge
