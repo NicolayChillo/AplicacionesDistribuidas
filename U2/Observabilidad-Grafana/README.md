@@ -93,7 +93,41 @@ Respuesta esperada:
 {"status":"ok","service":"order-service","timestamp":"..."}
 ```
 
-### 4.2 Generar tráfico automáticamente
+### 4.2 Ver la documentación de FastAPI (Swagger)
+
+FastAPI genera documentación interactiva automáticamente. Con los contenedores levantados, abre:
+
+| Servicio | Swagger UI | ReDoc | Esquema OpenAPI |
+|---|---|---|---|
+| `order-service` | <http://localhost:8000/docs> | <http://localhost:8000/redoc> | <http://localhost:8000/openapi.json> |
+| `payment-service` | <http://localhost:8001/docs> | <http://localhost:8001/redoc> | <http://localhost:8001/openapi.json> |
+
+**Probar un pedido desde Swagger:**
+
+1. Abre <http://localhost:8000/docs>.
+2. Despliega `POST /orders` y pulsa **Try it out**.
+3. Usa este cuerpo:
+
+   ```json
+   {
+     "user_id": "ana",
+     "amount": 120.5
+   }
+   ```
+
+4. Pulsa **Execute**. Verás el `201 Created`, el `order_id` y el `trace_id`.
+5. Para probar los otros escenarios cambia el cuerpo:
+   - **Latencia:** `"amount": 750` o `"slow": true`.
+   - **Error:** `"fail": true` o `"amount": -10`.
+
+Si la página no abre, confirma que los servicios estén arriba:
+
+```bash
+docker compose ps
+docker compose up -d
+```
+
+### 4.3 Generar tráfico automáticamente
 
 ```bash
 python simulate_traffic.py
@@ -108,7 +142,7 @@ python simulate_traffic.py --rounds 3
 python simulate_traffic.py --base-url http://localhost:8000
 ```
 
-### 4.3 Probar los escenarios manualmente
+### 4.4 Probar los escenarios manualmente
 
 > En PowerShell usa `curl.exe` en lugar de `curl`.
 
@@ -163,7 +197,7 @@ curl -s -X POST http://localhost:8000/orders \
 
 Espera **5–10 segundos** después de enviar tráfico para que la telemetría aparezca en Grafana.
 
-### 4.4 Detener el proyecto
+### 4.5 Detener el proyecto
 
 ```bash
 docker compose stop
