@@ -24,7 +24,7 @@ Aplicación web en español que permite crear cuentas e iniciar sesión con corr
    FIREBASE_STORAGE_BUCKET=tu-proyecto.firebasestorage.app
    FIREBASE_MESSAGING_SENDER_ID=...
    FIREBASE_APP_ID=...
-   ADMIN_EMAIL=admin@espe.edu.ec
+   ADMIN_EMAIL=admin@gmail.com
    GOOGLE_APPLICATION_CREDENTIALS=/app/firebase-admin-key.json
    ```
 
