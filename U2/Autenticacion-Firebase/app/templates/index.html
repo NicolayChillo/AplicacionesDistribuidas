@@ -1,0 +1,227 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0f172a">
+  <title>Acceso seguro · Firebase</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    body { background: radial-gradient(ellipse at top, #1e3a5f 0%, #0f172a 55%); }
+    .glass { background: rgba(15, 23, 42, .78); backdrop-filter: blur(18px); }
+  </style>
+</head>
+<body class="min-h-screen text-slate-100 antialiased">
+  <main class="mx-auto max-w-5xl px-4 py-10 sm:px-6 lg:py-16">
+    <header class="mb-10 text-center">
+      <p class="mb-2 text-sm font-semibold uppercase tracking-[.25em] text-cyan-300">Identidad y acceso</p>
+      <h1 class="text-3xl font-bold tracking-tight sm:text-4xl">Portal seguro</h1>
+      <p class="mt-3 text-slate-400">Autenticación con Firebase y autorización basada en roles.</p>
+    </header>
+
+    <div id="notice" class="mx-auto mb-6 hidden max-w-xl rounded-xl border px-4 py-3 text-sm" role="status" aria-live="polite"></div>
+
+    <section id="auth-view" class="glass mx-auto max-w-xl rounded-3xl border border-white/10 p-6 shadow-2xl sm:p-8">
+      <div class="mb-6 flex rounded-xl bg-slate-900/80 p-1">
+        <button id="login-tab" class="flex-1 rounded-lg bg-cyan-400 px-4 py-2.5 text-sm font-semibold text-slate-950">Iniciar sesión</button>
+        <button id="register-tab" class="flex-1 rounded-lg px-4 py-2.5 text-sm font-semibold text-slate-400 hover:text-white">Crear cuenta</button>
+      </div>
+      <h2 id="auth-title" class="text-xl font-semibold">Bienvenido de nuevo</h2>
+      <p id="auth-subtitle" class="mt-1 text-sm text-slate-400">Ingresa con tu correo y contraseña.</p>
+      <form id="auth-form" autocomplete="off" class="mt-6 space-y-4">
+        <label class="block text-sm font-medium text-slate-300">Correo electrónico
+          <input id="email" type="email" autocomplete="off" required class="mt-2 w-full rounded-xl border border-slate-700 bg-slate-900 px-4 py-3 text-white outline-none transition focus:border-cyan-400 focus:ring-2 focus:ring-cyan-400/20" placeholder="nombre@ejemplo.com">
+        </label>
+        <label class="block text-sm font-medium text-slate-300">Contraseña
+          <input id="password" type="password" autocomplete="new-password" minlength="6" required class="mt-2 w-full rounded-xl border border-slate-700 bg-slate-900 px-4 py-3 text-white outline-none transition focus:border-cyan-400 focus:ring-2 focus:ring-cyan-400/20" placeholder="Mínimo 6 caracteres">
+        </label>
+        <button id="submit-auth" type="submit" class="w-full rounded-xl bg-cyan-400 px-4 py-3 font-semibold text-slate-950 transition hover:bg-cyan-300 disabled:cursor-wait disabled:opacity-60">Iniciar sesión</button>
+      </form>
+      <div class="my-5 flex items-center gap-3 text-xs uppercase tracking-wider text-slate-500"><span class="h-px flex-1 bg-slate-700"></span>o continúa con<span class="h-px flex-1 bg-slate-700"></span></div>
+      <button id="google-login" class="flex w-full items-center justify-center gap-3 rounded-xl border border-slate-700 bg-white px-4 py-3 font-semibold text-slate-800 transition hover:bg-slate-100">
+        <svg aria-hidden="true" viewBox="0 0 48 48" class="h-5 w-5"><path fill="#FFC107" d="M43.6 24.5c0-1.4-.1-2.8-.4-4.1H24v7.8h11c-.5 2.5-2 4.7-4.2 6.1v5h6.8c4-3.7 6-9 6-14.8z"/><path fill="#FF3D00" d="M24 44c5.5 0 10.1-1.8 13.5-4.8l-6.8-5c-1.9 1.3-4.2 2-6.7 2-5.2 0-9.6-3.5-11.2-8.2H5.8v5.1C9.2 39.6 16.1 44 24 44z"/><path fill="#4CAF50" d="M12.8 28c-.4-1.3-.7-2.6-.7-4s.2-2.7.7-4v-5.1H5.8C4.4 17.7 3.5 20.8 3.5 24s.9 6.3 2.3 9.1l7-5.1z"/><path fill="#1976D2" d="M24 11.8c3 0 5.7 1 7.8 3.1l5.8-5.8C34.1 5.8 29.5 4 24 4 16.1 4 9.2 8.4 5.8 14.9l7 5.1c1.6-4.7 6-8.2 11.2-8.2z"/></svg>
+        Iniciar sesión con Google
+      </button>
+    </section>
+
+    <section id="user-view" class="hidden space-y-6">
+      <div class="glass rounded-3xl border border-white/10 p-6 shadow-xl sm:p-8">
+        <div class="flex flex-col justify-between gap-5 sm:flex-row sm:items-start">
+          <div>
+            <div class="mb-3 flex items-center gap-3"><h2 class="text-2xl font-bold">Tu cuenta</h2><span id="role-badge" class="rounded-full px-3 py-1 text-xs font-bold tracking-wider"></span></div>
+            <p class="text-slate-400">Sesión autenticada con Firebase.</p>
+          </div>
+          <button id="logout" class="rounded-xl border border-slate-600 px-4 py-2.5 text-sm font-semibold transition hover:border-rose-400 hover:text-rose-300">Cerrar sesión</button>
+        </div>
+        <dl class="mt-7 grid gap-4 sm:grid-cols-2">
+          <div class="rounded-xl bg-slate-900/70 p-4"><dt class="text-xs uppercase tracking-wider text-slate-500">Nombre</dt><dd id="user-name" class="mt-1 break-words font-medium">—</dd></div>
+          <div class="rounded-xl bg-slate-900/70 p-4"><dt class="text-xs uppercase tracking-wider text-slate-500">Correo</dt><dd id="user-email" class="mt-1 break-words font-medium">—</dd></div>
+          <div class="rounded-xl bg-slate-900/70 p-4 sm:col-span-2"><dt class="text-xs uppercase tracking-wider text-slate-500">UID de Firebase</dt><dd id="user-uid" class="mt-1 break-all font-mono text-sm text-slate-300">—</dd></div>
+        </dl>
+        <button id="profile-button" class="mt-5 rounded-xl bg-slate-700 px-4 py-2.5 text-sm font-semibold transition hover:bg-slate-600">Consultar mi perfil (/api/me)</button>
+        <pre id="profile-result" class="mt-4 hidden overflow-x-auto rounded-xl bg-slate-950 p-4 text-xs text-cyan-100"></pre>
+      </div>
+
+      <div class="glass rounded-3xl border border-white/10 p-6 shadow-xl sm:p-8">
+        <div class="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
+          <div><p class="text-xs font-semibold uppercase tracking-[.2em] text-cyan-300">Área restringida</p><h2 class="mt-1 text-xl font-bold">Panel de Administración</h2></div>
+          <button id="admin-button" class="rounded-xl bg-indigo-400 px-4 py-2.5 text-sm font-semibold text-slate-950 transition hover:bg-indigo-300">Consultar panel</button>
+        </div>
+        <div id="admin-result" class="mt-5 rounded-xl bg-slate-900/70 p-4 text-sm text-slate-300">Consulta el panel para comprobar tus permisos.</div>
+      </div>
+    </section>
+
+    <footer class="mt-10 text-center text-xs text-slate-500">FastAPI · Firebase Authentication · Firebase Admin SDK</footer>
+  </main>
+
+  <script type="module">
+    import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
+    import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
+
+    const firebaseConfig = {{ firebase_config | tojson }};
+    const ADMIN_EMAIL = {{ admin_email | tojson }};
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const provider = new GoogleAuthProvider();
+    let mode = 'login';
+    let currentUser = null;
+
+    const $ = (id) => document.getElementById(id);
+    function showNotice(message, type = 'error') {
+      const notice = $('notice');
+      notice.textContent = message;
+      notice.className = `mx-auto mb-6 max-w-xl rounded-xl border px-4 py-3 text-sm ${type === 'success' ? 'border-emerald-500/40 bg-emerald-500/10 text-emerald-200' : 'border-rose-500/40 bg-rose-500/10 text-rose-200'}`;
+    }
+    function clearNotice() { $('notice').classList.add('hidden'); }
+    function clearAuthInputs() {
+      $('auth-form').reset();
+      $('email').value = '';
+      $('password').value = '';
+    }
+    function friendlyError(error) {
+      const messages = {
+        'auth/email-already-in-use': 'Ya existe una cuenta con ese correo.',
+        'auth/invalid-email': 'El correo electrónico no es válido.',
+        'auth/weak-password': 'La contraseña debe tener al menos 6 caracteres.',
+        'auth/invalid-credential': 'Correo o contraseña incorrectos.',
+        'auth/popup-closed-by-user': 'Se cerró la ventana de Google antes de completar el acceso.',
+        'auth/unauthorized-domain': 'Este dominio no está autorizado en Firebase Authentication.'
+      };
+      return messages[error.code] || error.message || 'Ocurrió un error inesperado.';
+    }
+    function setMode(nextMode) {
+      mode = nextMode;
+      const registering = mode === 'register';
+      $('auth-title').textContent = registering ? 'Crea tu cuenta' : 'Bienvenido de nuevo';
+      $('auth-subtitle').textContent = registering ? 'Regístrate con tu correo y una contraseña.' : 'Ingresa con tu correo y contraseña.';
+      $('submit-auth').textContent = registering ? 'Crear cuenta' : 'Iniciar sesión';
+      $('password').autocomplete = registering ? 'new-password' : 'off';
+      $('login-tab').className = `flex-1 rounded-lg px-4 py-2.5 text-sm font-semibold ${!registering ? 'bg-cyan-400 text-slate-950' : 'text-slate-400 hover:text-white'}`;
+      $('register-tab').className = `flex-1 rounded-lg px-4 py-2.5 text-sm font-semibold ${registering ? 'bg-cyan-400 text-slate-950' : 'text-slate-400 hover:text-white'}`;
+      clearNotice();
+    }
+    $('login-tab').addEventListener('click', () => setMode('login'));
+    $('register-tab').addEventListener('click', () => setMode('register'));
+    $('auth-form').addEventListener('submit', async (event) => {
+      event.preventDefault(); clearNotice();
+      const button = $('submit-auth'); button.disabled = true;
+      try {
+        const email = $('email').value.trim();
+        const password = $('password').value;
+        if (mode === 'register') await createUserWithEmailAndPassword(auth, email, password);
+        else await signInWithEmailAndPassword(auth, email, password);
+        clearAuthInputs();
+      } catch (error) { showNotice(friendlyError(error)); }
+      finally { button.disabled = false; }
+    });
+    $('google-login').addEventListener('click', async () => {
+      clearNotice();
+      try {
+        await signInWithPopup(auth, provider);
+        clearAuthInputs();
+      }
+      catch (error) { showNotice(friendlyError(error)); }
+    });
+    $('logout').addEventListener('click', async () => {
+      try {
+        await signOut(auth);
+        clearAuthInputs();
+        showNotice('Has cerrado sesión.', 'success');
+      }
+      catch (error) { showNotice(friendlyError(error)); }
+    });
+    async function apiFetch(path) {
+      if (!currentUser) throw new Error('Inicia sesión para continuar.');
+      const token = await currentUser.getIdToken();
+      const response = await fetch(path, { headers: { Authorization: `Bearer ${token}` } });
+      let payload = {};
+      try { payload = await response.json(); } catch (_) { /* empty response */ }
+      if (!response.ok) {
+        const error = new Error(payload.detail || `Error HTTP ${response.status}`);
+        error.status = response.status;
+        throw error;
+      }
+      return payload;
+    }
+    $('profile-button').addEventListener('click', async () => {
+      const output = $('profile-result'); output.classList.remove('hidden'); output.textContent = 'Consultando…';
+      try { output.textContent = JSON.stringify(await apiFetch('/api/me'), null, 2); }
+      catch (error) { output.textContent = error.message; }
+    });
+    $('admin-button').addEventListener('click', async () => {
+      const output = $('admin-result'); output.replaceChildren();
+      const loading = document.createElement('p'); loading.textContent = 'Consultando permisos…'; output.append(loading);
+      try {
+        const data = await apiFetch('/api/admin/dashboard');
+        output.replaceChildren();
+        const summary = document.createElement('p');
+        summary.className = 'mb-4 text-emerald-300';
+        summary.textContent = `${data.mensaje} Total de usuarios: ${data.total_usuarios}.`;
+        output.append(summary);
+        const confidential = document.createElement('p');
+        confidential.className = 'mb-4 text-slate-400';
+        confidential.textContent = `Proyecto: ${data.datos_confidenciales.proyecto} · ${data.datos_confidenciales.nota}`;
+        output.append(confidential);
+        const heading = document.createElement('h3'); heading.className = 'mb-2 font-semibold text-white'; heading.textContent = 'Usuarios registrados'; output.append(heading);
+        if (!data.usuarios.length) {
+          const empty = document.createElement('p'); empty.textContent = 'No hay usuarios registrados.'; output.append(empty);
+        } else {
+          const list = document.createElement('ul'); list.className = 'max-h-80 space-y-2 overflow-y-auto';
+          for (const user of data.usuarios) {
+            const item = document.createElement('li'); item.className = 'rounded-lg border border-slate-700 bg-slate-950/60 p-3';
+            const name = document.createElement('p'); name.className = 'font-medium text-white'; name.textContent = user.nombre || user.email || '(sin nombre ni correo)';
+            const meta = document.createElement('p'); meta.className = 'mt-1 break-all text-xs text-slate-400'; meta.textContent = `${user.email || 'Sin correo'} · UID: ${user.uid}${user.deshabilitado ? ' · Deshabilitado' : ''}`;
+            item.append(name, meta); list.append(item);
+          }
+          output.append(list);
+        }
+      } catch (error) {
+        output.replaceChildren();
+        const message = document.createElement('p');
+        message.className = error.status === 403 ? 'text-amber-300' : 'text-rose-300';
+        message.textContent = error.status === 403 ? 'Acceso denegado (403): tu cuenta tiene rol USER. Solo el administrador configurado puede consultar este panel.' : error.message;
+        output.append(message);
+      }
+    });
+
+    onAuthStateChanged(auth, (user) => {
+      currentUser = user;
+      $('auth-view').classList.toggle('hidden', Boolean(user));
+      $('user-view').classList.toggle('hidden', !user);
+      if (user) {
+        $('user-name').textContent = user.displayName || 'Sin nombre configurado';
+        $('user-email').textContent = user.email || 'Sin correo';
+        $('user-uid').textContent = user.uid;
+        const badge = $('role-badge');
+        const isConfiguredAdmin = (user.email || '').toLowerCase() === ADMIN_EMAIL.toLowerCase();
+        badge.textContent = isConfiguredAdmin ? 'ADMIN' : 'USER';
+        badge.className = `rounded-full px-3 py-1 text-xs font-bold tracking-wider ${isConfiguredAdmin ? 'bg-amber-300/15 text-amber-300' : 'bg-cyan-300/15 text-cyan-300'}`;
+        $('profile-result').classList.add('hidden');
+        $('admin-result').textContent = 'Consulta el panel para comprobar tus permisos.';
+      } else {
+        clearAuthInputs();
+      }
+    });
+  </script>
+</body>
+</html>
